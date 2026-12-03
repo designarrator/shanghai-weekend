@@ -169,9 +169,11 @@ const SAT_START = [
   {by:"taxi", text:"택시 약 45~60분 (추정)"},
   {p:"hotel", time:"14:00쯤", name:"래디슨 블루 체크인", desc:"이른 시간이면 짐만 맡겨요.", tag:ok("숙소 확정")},
   {by:"walk", text:"로비에서 신세계성으로 바로 연결"},
-  {p:"lilian", time:"14:30쯤", desc:"에그타르트 포장해서 걸으며 먹어요.", tag:rec("추천 시간")},
+  {p:"lilian", time:"14:15쯤", desc:"에그타르트 포장. 간식으로 들고 다녀요.", tag:rec("추천 시간")},
+  {by:"walk", text:"걸어서 약 15분 (추정)"},
+  {p:"hkj", time:"14:45쯤", name:"점심 · 홍쿠이지야 마라롱샤", desc:"金陵东路500号 亚龙国际广场 2층. 이 지점 영업시간은 못 찾았어요. 그날 고덕·다중뎬핑에서 확인해요.", tag:chk("영업시간 확인")},
   {by:"walk", text:"걸어서 약 10분 (추정)"},
-  {p:"njd", time:"15:00", desc:"구경하며 강 쪽으로 걸어가요. 늦어지면 건너뛰고 와이탄으로 바로 가요.", tag:rec("추천 시간")},
+  {p:"njd", time:"15:45", desc:"구경하며 강 쪽으로 걸어가요. 늦어지면 건너뛰고 와이탄으로 바로 가요.", tag:rec("추천 시간")},
   {by:"walk", text:"걸어서 약 15분 (추정)"},
   {p:"bund", time:"16:30", desc:"해 지는 시각 16:51 전후. 낮→노을→야경을 다 찍을 수 있어요.", tag:rec("추천 시간")},
 ];
@@ -202,7 +204,7 @@ const PLANS = [
        {by:"walk", text:"걸어서 약 5분 (추정)"},
        {p:"syx", time:"17:30~18:00", desc:"북경오리 + 와이탄 전망. 창가 2인석·반 마리·오리 사전 주문은 전화로 물어봐요.", tag:chk("예약 확인"), links:[["전화 +86 21 6330 2885","tel:+862163302885"],["미쉐린","https://guide.michelin.com/en/shanghai-municipality/shanghai/restaurant/sheng-yong-xing"]]},
        ...fixSatEnd(SAT_END("syx"),"syx")],
-     extras:[{p:"hkj", title:"더 먹고 싶으면 · 홍쿠이지야 마라롱샤", desc:"다스제역 쪽 야식 대안이에요. 그날 영업시간은 확인 필요."}]},
+     extras:[]},
    { title:"일 · 런허관과 양꼬치", sub:"예원 → 신천지 → 쉬후이 → 우캉루 순서로 서쪽으로 가요.",
      items:[
        {p:"yuyuan", time:"09:00쯤", desc:"정원(입장권)과 예원상가(무료 거리)는 따로예요. 정원은 월요일 휴원이라 오늘 가요.", tag:rec("추천 시간")},
@@ -230,7 +232,7 @@ const PLANS = [
        {by:"walk", text:"강변 따라 걸어서 약 15분 (추정)"},
        {p:"bfc", time:"17:30~18:00", desc:"精品烤鸭. BFC 북구 N3동 5층. 마켓으로 되돌아 올라가는 구간이 있어요.", tag:chk("예약 확인"), links:[["매장 안내","https://www.bfcsh.com/index.php?a=show&c=Store&id=21&language=zh&m=Mobile"]]},
        ...SAT_END("bfc")],
-     extras:[{p:"hkj", title:"더 먹고 싶으면 · 홍쿠이지야 마라롱샤", desc:"그날 영업시간은 확인 필요."}]},
+     extras:[]},
    { title:"일 · 리바이셰 강뷰 게살", sub:"예원 옆에서 강 보며 게살, 오후는 신천지 디저트와 쇼핑.",
      items:[
        {p:"yuyuan", time:"09:00쯤", desc:"정원과 예원상가는 따로예요.", tag:rec("추천 시간")},
@@ -256,7 +258,7 @@ const PLANS = [
        {by:"taxi", text:"택시 약 15분 (추정)"},
        {p:"ysh", time:"17:30~18:00", desc:"북리점(黄陂南路338号)과 타이핑후점 표기가 따로 있어요. 예약할 때 지점과 오리 메뉴를 확인해요.", tag:chk("지점·예약 확인")},
        ...SAT_END("ysh")],
-     extras:[{p:"hkj", title:"더 먹고 싶으면 · 홍쿠이지야 마라롱샤", desc:"그날 영업시간은 확인 필요."}]},
+     extras:[]},
    { title:"일 · 안푸루 쇼핑과 훠궈", sub:"쇼핑 시간을 가장 길게 잡은 날이에요.",
      items:[
        {p:"yuyuan", time:"09:00쯤", desc:"정원과 예원상가는 따로예요.", tag:rec("추천 시간")},
