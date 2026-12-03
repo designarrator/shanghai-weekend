@@ -1,0 +1,392 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<title>상하이 2박 3일</title>
+<link rel="preconnect" href="https://cdn.jsdelivr.net">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<style>
+:root{
+  --bg:#f4f4f6; --card:#fff; --subtle:#f4f4f6; --fg:#17171c; --sub:#6b6b76; --weak:#a9a9b2; --border:#e8e8ec;
+  --primary:#3182f6; --primary-pressed:#1b64da; --primary-subtle:#e8f3ff; --danger:#e5484d; --danger-subtle:#fdeced;
+  --r-btn:16px; --r-card:20px; --r-chip:999px;
+  --shadow:0 8px 24px rgb(23 23 28 / .08);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{-webkit-text-size-adjust:100%}
+body{font-family:"Pretendard Variable",Pretendard,-apple-system,BlinkMacSystemFont,system-ui,sans-serif;background:var(--bg);color:var(--fg);word-break:keep-all;-webkit-font-smoothing:antialiased;letter-spacing:-0.01em}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;-webkit-tap-highlight-color:transparent}
+a{color:inherit;text-decoration:none;-webkit-tap-highlight-color:transparent}
+.t20{font-size:20px;line-height:30px;font-weight:600;letter-spacing:-0.02em}
+.t15{font-size:15px;line-height:24px}
+.t13{font-size:13px;line-height:19px}
+.sub{color:var(--sub)} .weak{color:var(--weak)} .b6{font-weight:600} .b7{font-weight:700}
+.tap{transition:transform .1s, background-color .1s}
+.tap:active{transform:scale(.97)}
+
+.app{max-width:480px;margin:0 auto;padding:0 0 48px}
+header{padding:24px 20px 16px;background:var(--card)}
+header .t13{margin-top:4px}
+
+/* 플랜 칩 */
+.plans{display:flex;gap:8px;overflow-x:auto;padding:0 20px 16px;background:var(--card);scrollbar-width:none}
+.plans::-webkit-scrollbar{display:none}
+.chip{flex:none;height:36px;padding:0 14px;border-radius:var(--r-chip);background:var(--subtle);font-size:13px;line-height:19px;font-weight:600;color:var(--sub)}
+.chip[aria-pressed="true"]{background:var(--fg);color:#fff}
+
+/* 날짜 탭 */
+.days{display:grid;grid-template-columns:repeat(3,1fr);background:var(--card);border-bottom:1px solid var(--border);position:sticky;top:0;z-index:500}
+.day{padding:12px 0 10px;text-align:center;border-bottom:2px solid transparent;color:var(--weak)}
+.day .t15{font-weight:700;color:inherit}
+.day[aria-selected="true"]{color:var(--fg);border-bottom-color:var(--primary)}
+.day[aria-selected="true"] .t13{color:var(--primary)}
+
+/* 지도 */
+.mapwrap{padding:16px 20px 0}
+#map{height:320px;border-radius:var(--r-card);overflow:hidden;background:var(--subtle);z-index:1}
+.legend{display:flex;gap:16px;padding:8px 4px 0}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.legend i{display:inline-block;width:20px;height:0;border-top:3px solid var(--primary)}
+.legend i.taxi{border-top:3px dashed var(--sub)}
+
+/* 일정 */
+.section{margin-top:16px;background:var(--card);padding:24px 20px}
+.section h2{margin-bottom:4px}
+.list{margin-top:16px}
+.stop{display:grid;grid-template-columns:28px 1fr;gap:12px;width:100%;text-align:left;padding:8px 0;border-radius:12px}
+.num{width:28px;height:28px;border-radius:50%;background:var(--primary);color:#fff;display:grid;place-items:center;font-size:13px;font-weight:700;font-variant-numeric:tabular-nums}
+.num.opt{background:var(--card);color:var(--primary);box-shadow:inset 0 0 0 2px var(--primary)}
+.num.nopin{background:var(--subtle);color:var(--sub)}
+.stop .when{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.stop .name{margin-top:2px}
+.stop .desc{margin-top:4px}
+.stop.active .name{color:var(--primary)}
+.tag{display:inline-block;padding:0 8px;border-radius:var(--r-chip);font-size:13px;line-height:22px;font-weight:600}
+.tag.ok{background:var(--primary-subtle);color:var(--primary)}
+.tag.rec{background:var(--subtle);color:var(--sub)}
+.tag.chk{background:var(--danger-subtle);color:var(--danger)}
+.links{display:flex;gap:8px;margin-top:8px;flex-wrap:wrap}
+.lnk{display:inline-flex;align-items:center;height:32px;padding:0 12px;border-radius:var(--r-chip);background:var(--subtle);font-size:13px;line-height:19px;font-weight:600;color:var(--fg)}
+.seg{display:grid;grid-template-columns:28px 1fr;gap:12px;align-items:center;min-height:40px}
+.seg .rail{justify-self:center;width:0;height:100%;min-height:40px;border-left:2px solid var(--primary)}
+.seg.taxi .rail{border-left:2px dashed var(--weak)}
+.seg .info{display:flex;align-items:center;gap:8px;color:var(--sub)}
+.seg svg{width:20px;height:20px;flex:none}
+.seg .go{margin-left:auto;color:var(--primary);font-weight:600;padding:8px 0 8px 8px}
+
+.extras{display:flex;flex-direction:column;gap:8px;margin-top:16px}
+.extra{background:var(--subtle);border-radius:16px;padding:16px}
+.extra .t15{margin-top:4px}
+.extra .links{margin-top:8px}
+.extra .lnk{background:var(--card)}
+
+.note{padding:24px 20px 0}
+.note p+p{margin-top:8px}
+
+.leaflet-container{font-family:inherit}
+.tiles{filter:saturate(.35) brightness(1.04)}
+.pin{min-width:28px;width:max-content;padding:0 6px;height:28px;border-radius:999px;background:var(--primary);color:#fff;display:grid;place-items:center;font-size:13px;font-weight:700;box-shadow:0 0 0 3px #fff, var(--shadow);transform:translate(-50%,-50%)}
+.pin.opt{background:#fff;color:var(--primary);box-shadow:inset 0 0 0 2px var(--primary),0 0 0 3px #fff}
+.pin.hotel{background:var(--fg)}
+.pin.on{transform:scale(1.2)}
+.leaflet-popup-content{margin:12px 14px;font-size:13px;line-height:19px}
+.leaflet-popup-content b{font-weight:600;font-size:15px;line-height:24px;display:block}
+
+@media (min-width:900px){
+  .app{max-width:none;display:grid;grid-template-columns:480px 1fr;padding:0;min-height:100vh}
+  .left{grid-column:1;padding-bottom:48px;border-right:1px solid var(--border)}
+  .mapwrap{grid-column:2;grid-row:1;position:sticky;top:0;height:100vh;padding:24px}
+  #map{height:calc(100vh - 80px)}
+}
+@media (prefers-reduced-motion:reduce){.tap{transition:none}}
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="left">
+    <header>
+      <h1 class="t20 b7">상하이 2박 3일</h1>
+      <p class="t13 sub">12월 5일 토 – 7일 월 · 둘이서 · 숙소 래디슨 블루 뉴월드</p>
+    </header>
+    <div class="plans" role="group" aria-label="플랜 고르기" id="plans"></div>
+    <nav class="days" role="tablist" id="days"></nav>
+    <div class="mapwrap" id="mapwrap"><div id="map"></div><div class="legend t13 sub"><span><i></i>걸어서</span><span><i class="taxi"></i>택시</span></div></div>
+    <section class="section">
+      <h2 class="t20" id="dayTitle"></h2>
+      <p class="t15 sub" id="daySub"></p>
+      <div class="list" id="list"></div>
+      <div class="extras" id="extras"></div>
+    </section>
+    <div class="note t13 sub">
+      <p>예약·창가석·반 마리·대기·마켓 입장권은 아직 하나도 확보하지 않았어요. 빨간 표시가 확인할 곳이에요.</p>
+      <p>이동 시간은 추정이에요. 핀은 대략 위치라서 정확한 위치는 고덕지도 버튼으로 봐 주세요.</p>
+      <p>지도 © OpenStreetMap 기여자</p>
+    </div>
+  </div>
+</div>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script>
+/* ---------- 장소 (WGS84, 대략 위치) ---------- */
+const P = {
+  pvg:   {ko:"푸둥공항 T1", cn:"浦东国际机场T1航站楼", ll:[31.1506,121.8012]},
+  hotel: {ko:"래디슨 블루 뉴월드", cn:"上海新世界丽笙大酒店", ll:[31.2364,121.4685], hotel:true},
+  lilian:{ko:"릴리안 에그타르트 · 신세계성 B1", cn:"莉莲蛋挞 新世界城", ll:[31.2364,121.4685], amap:"https://www.amap.com/place/B0FFF4WBBD"},
+  njd:   {ko:"난징동루 보행가", cn:"南京东路步行街", ll:[31.2367,121.4800]},
+  bund:  {ko:"와이탄", cn:"外滩 陈毅广场", ll:[31.2387,121.4906]},
+  syx:   {ko:"성용싱 황푸점", cn:"晟永兴 外滩店 广东路20号", ll:[31.2343,121.4902]},
+  bfc:   {ko:"상하이탄 BFC점", cn:"上海滩餐厅 BFC外滩金融中心店", ll:[31.2283,121.4938]},
+  ysh:   {ko:"예상하이 신천지점", cn:"夜上海 黄陂南路338号", ll:[31.2229,121.4706]},
+  xmas:  {ko:"와이탄위안 크리스마스 마켓", cn:"外滩源 圆明园路步行街", ll:[31.2421,121.4837]},
+  hkj:   {ko:"홍쿠이지야 인민광장점", cn:"红盔甲 小龙虾 金陵东路500号", ll:[31.2333,121.4861]},
+  yuyuan:{ko:"예원", cn:"豫园", ll:[31.2272,121.4920]},
+  lbx:   {ko:"리바이셰 와이탄·예원점", cn:"李百蟹 外滩豫园店", ll:[31.2310,121.4935], amap:"https://www.amap.com/place/B0KRK7AGKZ"},
+  polux: {ko:"POLUX", cn:"POLUX 新天地 太仓路181弄", ll:[31.2223,121.4745]},
+  sit:   {ko:"Sit! Gelato", cn:"Sit! Gelato 南昌路79号", ll:[31.2196,121.4700]},
+  rhg:   {ko:"런허관 쉬후이점", cn:"人和馆 肇嘉浜路407号", ll:[31.2037,121.4537]},
+  wukang:{ko:"우캉멘션", cn:"武康大楼", ll:[31.2063,121.4337]},
+  anfu:  {ko:"우캉루 → 안푸루", cn:"安福路", ll:[31.2166,121.4423]},
+  foty:  {ko:"FOTY", cn:"FOTY 愚园路1107号", ll:[31.2205,121.4240]},
+  hjyq:  {ko:"헌지우이치엔 산시난루점", cn:"很久以前羊肉串 巴黎春天淮海店", ll:[31.2170,121.4587]},
+  ztyy:  {ko:"좌정우원 신천지 둥타이리점", cn:"左庭右院鲜牛肉火锅 新天地", ll:[31.2185,121.4785]},
+  park:  {ko:"인민공원 · 숙소 근처 커피", cn:"人民公园", ll:[31.2340,121.4688]},
+  gov:   {ko:"대한민국 임시정부 청사", cn:"大韩民国临时政府旧址", ll:[31.2185,121.4745]},
+};
+const amapPlace = p => p.amap || `https://uri.amap.com/search?keyword=${encodeURIComponent(p.cn)}&city=310000&callnative=1`;
+const amapRoute = (a,b,mode) => `https://uri.amap.com/navigation?from=${a.ll[1]},${a.ll[0]},${encodeURIComponent(a.cn)}&to=${b.ll[1]},${b.ll[0]},${encodeURIComponent(b.cn)}&mode=${mode==="walk"?"walk":"car"}&coordinate=wgs84&callnative=1`;
+
+/* ---------- 일정 ----------
+ stop: {p, time, name?, desc, tag:[kind,text], opt}
+ seg:  {by:'walk'|'taxi', text}
+*/
+const ok=t=>["ok",t], rec=t=>["rec",t], chk=t=>["chk",t];
+
+const SAT_START = [
+  {p:"pvg", time:"12:35", desc:"KE887로 도착해요. 입국·짐 찾고 택시 타요.", tag:ok("항공 확정")},
+  {by:"taxi", text:"택시 약 45~60분 (추정)"},
+  {p:"hotel", time:"14:00쯤", name:"래디슨 블루 체크인", desc:"이른 시간이면 짐만 맡겨요.", tag:ok("숙소 확정")},
+  {by:"walk", text:"로비에서 신세계성으로 바로 연결"},
+  {p:"lilian", time:"14:30쯤", desc:"에그타르트 포장해서 걸으며 먹어요.", tag:rec("추천 시간")},
+  {by:"walk", text:"걸어서 약 10분 (추정)"},
+  {p:"njd", time:"15:00", desc:"구경하며 강 쪽으로 걸어가요. 늦어지면 건너뛰고 와이탄으로 바로 가요.", tag:rec("추천 시간")},
+  {by:"walk", text:"걸어서 약 15분 (추정)"},
+  {p:"bund", time:"16:30", desc:"해 지는 시각 16:51 전후. 낮→노을→야경을 다 찍을 수 있어요.", tag:rec("추천 시간")},
+];
+const SAT_END = (from) => [
+  {by:"taxi", text: from==="ysh" ? "택시 약 15~20분 (추정)" : from==="bfc" ? "택시 약 10분 · 걸으면 약 20분 (추정)" : "걸어서 약 10분 (추정)"},
+  {p:"xmas", time:"20:00쯤", desc:"주말 12:00~22:00. 입장 시간대를 골라 예매해요. 사전 38위안, 현장 48위안 안내.", tag:chk("예매 필요"), links:[["예매 안내","https://www.smartshanghai.com/event/christkindlmarkt-on-the-bund-2026"]]},
+  {by:"taxi", text:"택시 약 10분 (추정)"},
+  {p:"hotel", time:"밤", name:"호텔에서 야식", desc:"출출하면 원기운교 만두를 배달로 나눠 먹어요. 배달 되는 지점은 그날 확인해요.", tag:chk("배달 지점 확인")},
+];
+/* 토요일 seg 보정: 마켓으로 걸어갈 땐 도보 */
+function fixSatEnd(arr, from){ if(from==="syx") arr[0].by="walk"; return arr; }
+
+const MON = {
+  title:"월 · 가벼운 아침과 귀국", sub:"짐 싸고 여유 있게 공항으로 가요.",
+  items:[
+    {p:"park", time:"08:30", desc:"숙소 근처에서 커피 한 잔.", tag:rec("추천 시간")},
+    {by:"walk", text:"걸어서 약 5분 (추정)"},
+    {p:"hotel", time:"09:45~10:00", name:"체크아웃 · 호텔 출발", desc:"호텔 안내는 차로 약 45분. 월요일 오전이라 여유를 둬요.", tag:rec("추천 시간")},
+    {by:"taxi", text:"택시 약 45~60분 (추정)"},
+    {p:"pvg", time:"11:00쯤", name:"푸둥공항 T1 도착", desc:"14:00 KE888 출발 → 17:10 인천 T2 도착 (현지 시각).", tag:ok("항공 확정")},
+  ], extras:[]
+};
+
+const PLANS = [
+ { id:"a", name:"성용싱 · 런허관", days:[
+   { title:"토 · 성용싱과 와이탄 크리스마스", sub:"강뷰 북경오리 먹고 밤 마켓까지 걸어가요.",
+     items:[...SAT_START,
+       {by:"walk", text:"걸어서 약 5분 (추정)"},
+       {p:"syx", time:"17:30~18:00", desc:"북경오리 + 와이탄 전망. 창가 2인석·반 마리·오리 사전 주문은 전화로 물어봐요.", tag:chk("예약 확인"), links:[["전화 +86 21 6330 2885","tel:+862163302885"],["미쉐린","https://guide.michelin.com/en/shanghai-municipality/shanghai/restaurant/sheng-yong-xing"]]},
+       ...fixSatEnd(SAT_END("syx"),"syx")],
+     extras:[{p:"hkj", title:"더 먹고 싶으면 · 홍쿠이지야 마라롱샤", desc:"다스제역 쪽 야식 대안이에요. 그날 영업시간은 확인 필요."}]},
+   { title:"일 · 런허관과 양꼬치", sub:"예원 → 신천지 → 쉬후이 → 우캉루 순서로 서쪽으로 가요.",
+     items:[
+       {p:"yuyuan", time:"09:00쯤", desc:"정원(입장권)과 예원상가(무료 거리)는 따로예요. 정원은 월요일 휴원이라 오늘 가요.", tag:rec("추천 시간")},
+       {by:"taxi", text:"택시 약 10~15분 (추정)"},
+       {p:"polux", time:"11:00", desc:"오픈 시간. 프렌치토스트 하나 둘이 나눠 먹어요.", tag:rec("11:00 오픈")},
+       {by:"walk", text:"걸어서 약 10분 (추정)"},
+       {p:"sit", time:"12:15쯤", desc:"여유 있으면. 일요일 12:00부터라고 안내돼요.", tag:rec("선택"), opt:true},
+       {by:"taxi", text:"택시 약 10~15분 (추정)"},
+       {p:"rhg", time:"13:30쯤", desc:"게살밥(蟹粉捞饭) 소자부터. 예전 가격 소 199위안 — 지금 가격·예약은 확인 필요.", tag:chk("가격·예약 확인"), links:[["미쉐린","https://guide.michelin.com/sg/zh_CN/shanghai-municipality/shanghai/restaurant/ren-he-guan-zhaojiabang-road"]]},
+       {by:"taxi", text:"택시 약 15분 (추정)"},
+       {p:"wukang", time:"15:30쯤", desc:"해 지기 전(16:51 전후)에 사진 찍어요.", tag:rec("추천 시간")},
+       {by:"walk", text:"걸으며 구경 · 시간은 마음대로"},
+       {p:"anfu", time:"16:00~", desc:"편집숍 LOOKNOW, FLOW. 마음에 드는 가게가 있으면 여기 시간이 먼저예요.", tag:rec("여유 있게")},
+       {by:"taxi", text:"택시 약 10분 (추정)"},
+       {p:"foty", time:"17:00~17:30", desc:"퀸아망 포장. 일요일 10:30~18:30 안내. 쇼핑이 길어지면 빼요.", tag:rec("선택"), opt:true},
+       {by:"taxi", text:"택시 약 15분 (추정)"},
+       {p:"hjyq", time:"18:30쯤", desc:"巴黎春天淮海店 3층. 원격 대기 되는지·대기 시간은 당일 확인해요.", tag:chk("대기 확인")},
+       {by:"taxi", text:"호텔까지 택시 약 15분 (추정)"},
+     ],
+     extras:[{p:"gov", title:"시간 남으면 · 대한민국 임시정부 청사", desc:"신천지에서 걸어서 갈 수 있어요. 필수는 아니에요."}]},
+   MON ]},
+ { id:"b", name:"강뷰 맛집", days:[
+   { title:"토 · 상하이탄 BFC 오리와 마켓", sub:"강변 사진 뒤 남쪽 BFC에서 저녁, 다시 북쪽 마켓으로.",
+     items:[...SAT_START,
+       {by:"walk", text:"강변 따라 걸어서 약 15분 (추정)"},
+       {p:"bfc", time:"17:30~18:00", desc:"精品烤鸭. BFC 북구 N3동 5층. 마켓으로 되돌아 올라가는 구간이 있어요.", tag:chk("예약 확인"), links:[["매장 안내","https://www.bfcsh.com/index.php?a=show&c=Store&id=21&language=zh&m=Mobile"]]},
+       ...SAT_END("bfc")],
+     extras:[{p:"hkj", title:"더 먹고 싶으면 · 홍쿠이지야 마라롱샤", desc:"그날 영업시간은 확인 필요."}]},
+   { title:"일 · 리바이셰 강뷰 게살", sub:"예원 옆에서 강 보며 게살, 오후는 신천지 디저트와 쇼핑.",
+     items:[
+       {p:"yuyuan", time:"09:00쯤", desc:"정원과 예원상가는 따로예요.", tag:rec("추천 시간")},
+       {by:"walk", text:"걸어서 약 10분 (추정)"},
+       {p:"lbx", time:"11:00쯤", desc:"게살국수·게살밥, 황푸강 전망. 2층/3층 표기가 달라요. 창가 경쟁 있음.", tag:chk("영업·창가 확인"), links:[["전화 16606191351","tel:16606191351"]]},
+       {by:"taxi", text:"택시 약 10~15분 (추정)"},
+       {p:"polux", time:"13:00쯤", desc:"오후 카페 타임으로 프렌치토스트.", tag:rec("추천 시간")},
+       {by:"walk", text:"걸어서 약 10분 (추정)"},
+       {p:"sit", time:"14:00쯤", desc:"젤라또.", tag:rec("선택"), opt:true},
+       {by:"taxi", text:"택시 약 15~20분 (추정)"},
+       {p:"wukang", time:"15:30쯤", desc:"해 지기 전에 사진.", tag:rec("추천 시간")},
+       {by:"walk", text:"걸으며 구경"},
+       {p:"anfu", time:"16:00~", desc:"편집숍 LOOKNOW, FLOW.", tag:rec("여유 있게")},
+       {by:"taxi", text:"택시 약 10분 (추정)"},
+       {p:"foty", time:"17:00~17:30", desc:"퀸아망 포장. 밀리면 빼요.", tag:rec("선택"), opt:true},
+       {by:"taxi", text:"택시 약 15분 (추정)"},
+       {p:"hjyq", time:"18:30쯤", desc:"원격 대기·시간은 당일 확인.", tag:chk("대기 확인")},
+     ], extras:[]},
+   MON ]},
+ { id:"c", name:"쇼핑과 훠궈", days:[
+   { title:"토 · 예상하이 오리와 마켓", sub:"와이탄 사진 뒤 신천지에서 저녁, 택시로 마켓.",
+     items:[...SAT_START,
+       {by:"taxi", text:"택시 약 15분 (추정)"},
+       {p:"ysh", time:"17:30~18:00", desc:"북리점(黄陂南路338号)과 타이핑후점 표기가 따로 있어요. 예약할 때 지점과 오리 메뉴를 확인해요.", tag:chk("지점·예약 확인")},
+       ...SAT_END("ysh")],
+     extras:[{p:"hkj", title:"더 먹고 싶으면 · 홍쿠이지야 마라롱샤", desc:"그날 영업시간은 확인 필요."}]},
+   { title:"일 · 안푸루 쇼핑과 훠궈", sub:"쇼핑 시간을 가장 길게 잡은 날이에요.",
+     items:[
+       {p:"yuyuan", time:"09:00쯤", desc:"정원과 예원상가는 따로예요.", tag:rec("추천 시간")},
+       {by:"walk", text:"걸어서 약 10분 (추정)"},
+       {p:"lbx", time:"11:00쯤", desc:"게살국수·게살밥, 강 전망.", tag:chk("영업·창가 확인")},
+       {by:"taxi", text:"택시 약 25분 (추정)"},
+       {p:"wukang", time:"13:00쯤", desc:"사진 먼저 찍고 쇼핑 시작.", tag:rec("추천 시간")},
+       {by:"walk", text:"걸으며 구경 · 시간은 마음대로"},
+       {p:"anfu", time:"13:30~16:30", desc:"편집숍 LOOKNOW, FLOW. 여유 있게 다 봐요.", tag:rec("여유 있게")},
+       {by:"taxi", text:"택시 약 15분 (추정)"},
+       {p:"polux", time:"17:00쯤", desc:"프렌치토스트. 또는 근처 Sit! Gelato로 바꿔도 돼요.", tag:rec("둘 중 하나")},
+       {by:"walk", text:"걸어서 약 10분 (추정)"},
+       {p:"ztyy", time:"18:30쯤", desc:"맑은 육수도 골라요. 예약·대기 확인.", tag:chk("예약 확인")},
+     ],
+     extras:[
+       {p:"foty", title:"선택 · FOTY 퀸아망", desc:"안푸루에서 북서쪽으로 택시 약 10분."},
+       {p:"hjyq", title:"선택 · 헌지우이치엔 양꼬치", desc:"훠궈 대신 고르면 돼요. 같은 날 두 끼는 무리예요."}]},
+   MON ]},
+];
+
+/* ---------- 상태 ---------- */
+const st = {plan:0, day:0};
+const $ = id => document.getElementById(id);
+
+/* 아이콘 (stroke 1.75) */
+const IC = {
+  walk:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="13" cy="4" r="2"/><path d="M10 21l2-6 3 3v3M8 12l3-4 4 3 3 1M11 8l-1 5"/></svg>',
+  taxi:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M5 17h14v-5l-2-5H7l-2 5z"/><path d="M5 12h14"/><circle cx="8" cy="17" r="1.5"/><circle cx="16" cy="17" r="1.5"/></svg>',
+};
+
+/* ---------- 지도 ---------- */
+const map = L.map('map',{zoomControl:false, attributionControl:false, scrollWheelZoom:true});
+L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19, className:'tiles'}).addTo(map);
+L.control.zoom({position:'bottomright'}).addTo(map);
+let layer = L.layerGroup().addTo(map);
+let markers = {};
+
+function pinIcon(label, cls){
+  return L.divIcon({className:'', html:`<div class="pin ${cls||''}">${label}</div>`, iconSize:null, popupAnchor:[0,-16]});
+}
+
+function render(){
+  const plan = PLANS[st.plan], day = plan.days[st.day];
+  // 플랜 칩
+  $('plans').innerHTML = PLANS.map((p,i)=>`<button class="chip tap" aria-pressed="${i===st.plan}" data-plan="${i}">${i===0?'기본 · ':''}${p.name}</button>`).join('');
+  // 날짜 탭
+  const D=[["토","12/5"],["일","12/6"],["월","12/7"]];
+  $('days').innerHTML = D.map((d,i)=>`<button class="day tap" role="tab" aria-selected="${i===st.day}" data-day="${i}"><div class="t15">${d[0]}</div><div class="t13">${d[1]}</div></button>`).join('');
+  $('dayTitle').textContent = day.title;
+  $('daySub').textContent = day.sub;
+
+  // 목록 + 번호
+  let n=0, prev=null, html='';
+  const stops=[];
+  day.items.forEach((it,idx)=>{
+    if(it.by){
+      const next = day.items.slice(idx+1).find(x=>x.p);
+      const from = prev ? P[prev.p] : null, to = next ? P[next.p] : null;
+      const route = (from && to && from!==to) ? `<a class="go t13" href="${amapRoute(from,to,it.by)}" target="_blank" rel="noopener">길찾기</a>` : '';
+      html += `<div class="seg ${it.by}"><span class="rail"></span><div class="info t13">${IC[it.by]}<span>${it.text}</span>${route}</div></div>`;
+      return;
+    }
+    const p = P[it.p]; n++;
+    stops.push({it,p,n});
+    const links = [[ '고덕지도', amapPlace(p) ], ...(it.links||[])].map(([t,u])=>`<a class="lnk tap" href="${u}" target="_blank" rel="noopener">${t}</a>`).join('');
+    html += `<div class="stop tap" data-n="${n}" role="button" tabindex="0">
+      <span class="num ${it.opt?'opt':''}">${n}</span>
+      <div>
+        <div class="when"><span class="t13 sub b6">${it.time}</span><span class="tag ${it.tag[0]}">${it.tag[1]}</span></div>
+        <div class="name t15 b6">${it.name||p.ko}</div>
+        <div class="desc t15 sub">${it.desc}</div>
+        <div class="links">${links}</div>
+      </div></div>`;
+    prev = it;
+  });
+  $('list').innerHTML = html;
+  $('extras').innerHTML = (day.extras||[]).map(e=>`<div class="extra"><div class="t13 sub b6">다른 선택지</div><div class="t15 b6">${e.title}</div><div class="t15 sub">${e.desc}</div><div class="links"><a class="lnk tap" href="${amapPlace(P[e.p])}" target="_blank" rel="noopener">고덕지도</a></div></div>`).join('');
+
+  // 지도
+  layer.clearLayers(); markers={};
+  // 구간 선
+  for(let i=0;i<day.items.length;i++){
+    const it=day.items[i]; if(!it.by) continue;
+    const a=[...day.items.slice(0,i)].reverse().find(x=>x.p), b=day.items.slice(i+1).find(x=>x.p);
+    if(!a||!b||a.p===b.p) continue;
+    L.polyline([P[a.p].ll,P[b.p].ll],{color: it.by==='walk'?'#3182f6':'#6b6b76', weight: it.by==='walk'?4:3, dashArray: it.by==='walk'?null:'6 8', opacity:.9}).addTo(layer);
+  }
+  // 핀 (같은 장소 여러 번이면 번호를 합침)
+  const byPlace={};
+  stops.forEach(s=>{ const g=(byPlace[s.p.ll.join()] ||= {s, nums:[], names:[]}); g.nums.push(s.n); const nm=s.it.name||s.p.ko; if(!g.names.includes(nm)) g.names.push(nm); });
+  Object.values(byPlace).forEach(({s,nums,names})=>{
+    const m = L.marker(s.p.ll,{icon:pinIcon(nums.join('·'), s.p.hotel?'hotel':(s.it.opt?'opt':'')), zIndexOffset: s.p.hotel?0:100})
+      .bindPopup(names.map(x=>`<b>${x}</b>`).join('')).addTo(layer);
+    nums.forEach(k=>markers[k]=m);
+  });
+  // 공항이 끼면 시내만 보이게(공항은 멀어서 지도가 너무 작아짐)
+  const cityPts = stops.filter(s=>s.it.p!=='pvg').map(s=>s.p.ll);
+  map.invalidateSize();
+  map.fitBounds(L.latLngBounds(cityPts),{padding:[48,48], maxZoom:16});
+}
+
+function focusStop(n){
+  const m = markers[n]; if(!m) return;
+  document.querySelectorAll('.stop').forEach(el=>el.classList.toggle('active', el.dataset.n==n));
+  map.flyTo(m.getLatLng(), Math.max(map.getZoom(),15), {duration:.4});
+  m.openPopup();
+  if(window.innerWidth<900){
+    const top = $('map').getBoundingClientRect().top + scrollY - 64;
+    scrollTo({top, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});
+  }
+}
+
+document.addEventListener('click', e=>{
+  const pl = e.target.closest('[data-plan]'); if(pl){ st.plan=+pl.dataset.plan; render(); return; }
+  const dy = e.target.closest('[data-day]'); if(dy){ st.day=+dy.dataset.day; render(); return; }
+  if(e.target.closest('a')) return;
+  const sp = e.target.closest('.stop'); if(sp) focusStop(sp.dataset.n);
+});
+document.addEventListener('keydown', e=>{ const sp=e.target.closest?.('.stop'); if(sp && (e.key==='Enter'||e.key===' ')){ e.preventDefault(); focusStop(sp.dataset.n);} });
+
+/* 넓은 화면은 지도를 오른쪽 칸으로 */
+const mw=$('mapwrap'), left=document.querySelector('.left'), app=document.querySelector('.app'), anchor=document.querySelector('.days');
+function place(){
+  const wide = innerWidth>=900;
+  if(wide && mw.parentNode!==app) app.appendChild(mw);
+  if(!wide && mw.parentNode!==left) anchor.after(mw);
+  map.invalidateSize();
+}
+addEventListener('resize', place);
+place(); render();
+</script>
+</body>
+</html>
