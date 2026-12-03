@@ -109,7 +109,7 @@ header .t13{margin-top:4px}
   <div class="left">
     <header>
       <h1 class="t20 b7">상하이 2박 3일</h1>
-      <p class="t13 sub">12월 5일 토 – 7일 월 · 둘이서</p>
+      <p class="t13 sub">12월 5일 토 – 7일 월 · 둘이서 · 숙소 래디슨 블루 뉴월드</p>
     </header>
     <div class="plans" role="group" aria-label="플랜 고르기" id="plans"></div>
     <nav class="days" role="tablist" id="days"></nav>
@@ -133,7 +133,7 @@ header .t13{margin-top:4px}
 /* ---------- 장소 (WGS84, 대략 위치) ---------- */
 const P = {
   pvg:   {ko:"푸둥공항 T1", cn:"浦东国际机场T1航站楼", ll:[31.1506,121.8012]},
-  hotel: {ko:"숙소", cn:"人民广场", ll:[31.2364,121.4685], hotel:true},
+  hotel: {ko:"래디슨 블루 뉴월드", cn:"上海新世界丽笙大酒店", ll:[31.2364,121.4685], hotel:true},
   lilian:{ko:"릴리안 에그타르트 · 신세계성 B1", cn:"莉莲蛋挞 新世界城", ll:[31.2364,121.4685], amap:"https://www.amap.com/place/B0FFF4WBBD"},
   njd:   {ko:"난징동루 보행가", cn:"南京东路步行街", ll:[31.2367,121.4800]},
   bund:  {ko:"와이탄", cn:"外滩 陈毅广场", ll:[31.2387,121.4906]},
@@ -165,10 +165,10 @@ const amapRoute = (a,b,mode) => `https://uri.amap.com/navigation?from=${a.ll[1]}
 const ok=t=>["ok",t], rec=t=>["rec",t], chk=t=>["chk",t];
 
 const SAT_START = [
-  {p:"pvg", time:"12:35", desc:"도착해요. 입국·짐 찾고 택시 타요.", tag:ok("항공 확정")},
+  {p:"pvg", time:"12:35", desc:"KE887로 도착해요. 입국·짐 찾고 택시 타요.", tag:ok("항공 확정")},
   {by:"taxi", text:"택시 약 45~60분 (추정)"},
-  {p:"hotel", time:"14:00쯤", name:"숙소 체크인", desc:"이른 시간이면 짐만 맡겨요.", tag:ok("숙소 확정")},
-  {by:"walk", text:"걸어서 바로"},
+  {p:"hotel", time:"14:00쯤", name:"래디슨 블루 체크인", desc:"이른 시간이면 짐만 맡겨요.", tag:ok("숙소 확정")},
+  {by:"walk", text:"로비에서 신세계성으로 바로 연결"},
   {p:"lilian", time:"14:30쯤", desc:"에그타르트 포장해서 걸으며 먹어요.", tag:rec("추천 시간")},
   {by:"walk", text:"걸어서 약 10분 (추정)"},
   {p:"njd", time:"15:00", desc:"구경하며 강 쪽으로 걸어가요. 늦어지면 건너뛰고 와이탄으로 바로 가요.", tag:rec("추천 시간")},
@@ -189,9 +189,9 @@ const MON = {
   items:[
     {p:"park", time:"08:30", desc:"숙소 근처에서 커피 한 잔.", tag:rec("추천 시간")},
     {by:"walk", text:"걸어서 약 5분 (추정)"},
-    {p:"hotel", time:"09:45~10:00", name:"체크아웃 · 호텔 출발", desc:"월요일 오전이라 여유를 둬요.", tag:rec("추천 시간")},
+    {p:"hotel", time:"09:45~10:00", name:"체크아웃 · 호텔 출발", desc:"호텔 안내는 차로 약 45분. 월요일 오전이라 여유를 둬요.", tag:rec("추천 시간")},
     {by:"taxi", text:"택시 약 45~60분 (추정)"},
-    {p:"pvg", time:"11:00쯤", name:"푸둥공항 T1 도착", desc:"14:00 출발 → 17:10 인천 T2 도착 (현지 시각).", tag:ok("항공 확정")},
+    {p:"pvg", time:"11:00쯤", name:"푸둥공항 T1 도착", desc:"14:00 KE888 출발 → 17:10 인천 T2 도착 (현지 시각).", tag:ok("항공 확정")},
   ], extras:[]
 };
 
