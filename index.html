@@ -113,7 +113,7 @@ header .t13{margin-top:4px}
       <h1 class="t20 b7">상하이 2박 3일</h1>
       <p class="t13 sub">12월 5일 토 – 7일 월 · 둘이서 · 숙소 래디슨 블루 뉴월드</p>
     </header>
-    <div class="plans" role="group" aria-label="토요일 저녁 고르기" id="plans"></div>
+    <div class="plans" role="group" aria-label="일요일 점심 고르기" id="plans"></div>
     <nav class="days" role="tablist" id="days"></nav>
     <div class="mapwrap" id="mapwrap"><div id="map"></div><div class="legend t13 sub"><span><i></i>걸어서</span><span><i class="taxi"></i>택시</span></div></div>
     <section class="section">
@@ -124,7 +124,7 @@ header .t13{margin-top:4px}
     </section>
     <section class="section" id="dropped"></section>
     <div class="note t13 sub">
-      <p>예약·창가석·반 마리·대기·마켓 입장권은 아직 하나도 확보하지 않았어요. 빨간 표시가 확인할 곳이에요.</p>
+      <p>예약·창가석·반 마리·대기는 아직 하나도 확보하지 않았어요. 항공과 숙소만 확정이에요. 빨간 표시가 확인할 곳이에요.</p>
       <p>이동 시간은 추정이에요. 핀은 대략 위치라서 정확한 위치는 고덕지도 버튼으로 봐 주세요.</p>
       <p>지도 © OpenStreetMap 기여자</p>
     </div>
@@ -156,6 +156,9 @@ const P = {
   hjyq:  {ko:"헌지우이치엔 산시난루점", cn:"很久以前羊肉串 巴黎春天淮海店", ll:[31.2170,121.4587]},
   ztyy:  {ko:"좌정우원 신천지 둥타이리점", cn:"左庭右院鲜牛肉火锅 新天地", ll:[31.2185,121.4785]},
   park:  {ko:"인민공원 · 숙소 근처 커피", cn:"人民公园", ll:[31.2340,121.4688]},
+  dy:    {ko:"제일식품상점", cn:"第一食品商店 南京东路", ll:[31.2362,121.4770]},
+  miniso:{ko:"MINISO LAND 1호점", cn:"名创优品 MINISO LAND 南京东路", ll:[31.2380,121.4830]},
+  chi:   {ko:"치이카와 플래그십", cn:"chiikawa 南京东路139号", ll:[31.2398,121.4870]},
   gov:   {ko:"대한민국 임시정부 청사", cn:"大韩民国临时政府旧址", ll:[31.2185,121.4745]},
 };
 const amapPlace = p => p.amap || `https://uri.amap.com/search?keyword=${encodeURIComponent(p.cn)}&city=310000&callnative=1`;
@@ -167,60 +170,55 @@ const amapRoute = (a,b,mode) => `https://uri.amap.com/navigation?from=${a.ll[1]}
 */
 const ok=t=>["ok",t], rec=t=>["rec",t], chk=t=>["chk",t];
 
-const SAT_START = [
-  {p:"pvg", time:"12:35", desc:"KE887로 도착해요. 입국·짐 찾고 택시 타요.", tag:ok("항공 확정")},
-  {by:"taxi", text:"택시 약 45~60분 (추정)"},
-  {p:"hotel", time:"14:00쯤", name:"래디슨 블루 체크인", desc:"이른 시간이면 짐만 맡겨요.", tag:ok("숙소 확정")},
-  {by:"walk", text:"로비에서 신세계성으로 바로 연결"},
-  {p:"lilian", time:"14:15쯤", desc:"에그타르트 포장. 간식으로 들고 다녀요.", tag:rec("간식")},
-  {by:"walk", text:"걸어서 약 15분 (추정)"},
-  {p:"hkj", time:"14:45쯤", name:"점심 · 홍쿠이지야 마라롱샤", desc:"金陵东路500号 亚龙国际广场 2층. 이 지점 영업시간은 못 찾았어요. 그날 고덕·다중뎬핑에서 확인해요.", tag:chk("영업시간 확인")},
-  {by:"walk", text:"걸어서 약 10분 (추정)"},
-  {p:"njd", time:"15:45", desc:"구경하며 강 쪽으로 걸어가요.", tag:rec("추천 시간")},
-];
-const XMAS_LINK = [["마켓 예매 안내","https://www.smartshanghai.com/event/christkindlmarkt-on-the-bund-2026"]];
-const YASIK = {p:"hotel", time:"밤", name:"야식 · 원기운교 만두", desc:"호텔에서 배달로 나눠 먹어요. 배달 되는 지점은 그날 확인해요.", tag:chk("배달 지점 확인")};
-
-const SAT_SYX = { title:"토 · 와이탄과 성용싱", sub:"인민광장부터 와이탄까지 전부 걸어서 다녀요.",
-  items:[...SAT_START,
-    {by:"walk", text:"걸어서 약 15분 (추정)"},
-    {p:"bund", time:"16:30", desc:"해 지는 시각 16:51 전후. 노을부터 야경까지 찍어요.", tag:rec("추천 시간")},
-    {by:"walk", text:"걸어서 약 5분 (추정)"},
-    {p:"syx", time:"17:30~18:00", name:"저녁 · 성용싱 베이징덕", desc:"와이탄 전망. 창가 2인석·반 마리·오리 사전 주문은 전화로 물어봐요.", tag:chk("예약·창가 확인"), links:[["전화 +86 21 6330 2885","tel:+862163302885"],["미쉐린","https://guide.michelin.com/en/shanghai-municipality/shanghai/restaurant/sheng-yong-xing"]]},
-    {by:"walk", text:"걸어서 약 10분 (추정)"},
-    {p:"xmas", time:"20:00쯤", desc:"가까우니 밤 분위기만 보고 와요. 입장 시간대 예매 필요(사전 38위안·현장 48위안 안내).", tag:rec("선택"), opt:true, links:XMAS_LINK},
-    {by:"taxi", text:"택시 약 10분 (추정)"},
-    YASIK ], extras:[]};
-
-const SAT_SHT = { title:"토 · 와이탄 산책과 상하이탄", sub:"와이탄을 북쪽에서 남쪽으로 걸어 내려가 끝에서 저녁 먹어요.",
-  items:[...SAT_START,
-    {by:"walk", text:"걸어서 약 5분 (추정)"},
-    {p:"xmas", time:"16:00쯤", desc:"지나가는 길에 낮에 잠깐. 밤 분위기는 덜해요. 안 들러도 돼요.", tag:rec("선택"), opt:true, links:XMAS_LINK},
-    {by:"walk", text:"걸어서 약 5분 (추정)"},
-    {p:"bund", time:"16:30", name:"와이탄 북쪽 (천이광장)", desc:"해 지는 시각 16:51 전후. 노을 사진 찍고 강변 따라 남쪽으로 걸어요.", tag:rec("추천 시간")},
-    {by:"walk", text:"강변 따라 걸어서 약 20분 (추정)"},
-    {p:"bfc", time:"17:45", name:"저녁 · 상하이탄 BFC점 베이징덕", desc:"精品烤鸭. BFC 북구 N3동 5층. 예약 방법·창가석은 아직 확인 못 했어요.", tag:chk("예약 확인"), links:[["매장 안내","https://www.bfcsh.com/index.php?a=show&c=Store&id=21&language=zh&m=Mobile"]]},
-    {by:"taxi", text:"택시 약 15분 (추정)"},
-    YASIK ], extras:[]};
-
-const SUN = { title:"일 · 동쪽에서 서쪽으로", sub:"예원에서 출발해 한 방향으로만 가요. 되돌아가는 구간이 없어요.",
+const SAT = { title:"토 · 신천지와 서쪽", sub:"호텔 → 신천지 → 우캉멘션 → 안푸루 → 양꼬치로 한 바퀴 돌아요.",
   items:[
-    {by:"taxi", text:"호텔에서 택시 약 15분 (추정)"},
-    {p:"yuyuan", time:"09:00", desc:"정원(입장권)과 예원상가(무료 거리)는 따로예요. 정원은 월요일 휴원이라 오늘 가요.", tag:rec("추천 시간")},
-    {by:"walk", text:"걸어서 약 10분 (추정)"},
-    {p:"lbx", time:"10:30", name:"아침 · 리바이셰 게살밥", desc:"황푸강 전망. 게살·다리살·게알을 따로 더할 수 있어요. 10:00 오픈은 블로그 정보라 확인 필요. 2층/3층 표기가 달라요.", tag:chk("오픈·창가 확인"), links:[["전화 16606191351","tel:16606191351"]]},
-    {by:"taxi", text:"택시 약 15분 (추정)"},
-    {p:"polux", time:"12:30", name:"간식 · POLUX 프렌치토스트", desc:"하루 메뉴가 네 번 바뀐대요. 이 시간에 프렌치토스트 되는지 전화로 확인해요(+86 21 6333 9897).", tag:chk("메뉴 시간 확인"), links:[["전화","tel:+862163339897"]]},
-    {by:"walk", text:"걸어서 약 10분 (추정)"},
-    {p:"sit", time:"13:30", name:"간식 · Sit! Gelato", desc:"일요일 12:00부터 안내돼요. 근처 푸싱공원 산책도 좋아요.", tag:rec("간식")},
-    {by:"taxi", text:"택시 약 20분 (추정)"},
-    {p:"wukang", time:"14:30", desc:"해 지기 전에 사진 먼저.", tag:rec("추천 시간")},
-    {by:"walk", text:"걸으며 구경"},
-    {p:"anfu", time:"15:00~17:30", desc:"편집숍 LOOKNOW, FLOW. 오늘 가장 긴 시간이에요. 마음에 드는 가게에 오래 있어도 돼요.", tag:rec("여유 있게")},
+    {p:"pvg", time:"12:35", desc:"KE887로 도착해요. 입국·짐 찾고 택시 타요.", tag:ok("항공 확정")},
+    {by:"taxi", text:"택시 약 45~60분 (추정)"},
+    {p:"hotel", time:"14:00쯤", name:"래디슨 블루 체크인", desc:"이른 시간이면 짐만 맡겨요.", tag:ok("숙소 확정")},
+    {by:"walk", text:"로비에서 신세계성으로 바로 연결"},
+    {p:"lilian", time:"14:10쯤", name:"간식 · 릴리안 에그타르트", desc:"포장해서 들고 다녀요.", tag:rec("간식")},
     {by:"taxi", text:"택시 약 10분 (추정)"},
-    {p:"hjyq", time:"18:00", name:"저녁 · 헌지우이치엔 양꼬치", desc:"巴黎春天淮海店 3층. 원격 대기 되는지·대기 시간은 당일 확인해요.", tag:chk("대기 확인")},
-    {by:"taxi", text:"호텔까지 택시 약 15분 (추정)"},
+    {p:"ztyy", time:"14:30", name:"점심 · 좌정우원 훠궈", desc:"신천지 둥타이리점. 맑은 육수도 골라요. 점심·저녁 사이에도 여는지 확인이 필요해요.", tag:chk("영업시간 확인")},
+    {by:"walk", text:"걸어서 약 12분 (추정)"},
+    {p:"sit", time:"15:30", name:"간식 · Sit! Gelato", desc:"푸싱공원 근처. 확인한 건 일요일 12:00부터뿐이라 토요일 시간도 확인해요.", tag:chk("토요일 시간 확인")},
+    {by:"taxi", text:"택시 약 15분 (추정)"},
+    {p:"wukang", time:"16:00", desc:"해 지는 시각 16:51 전에 밝을 때 사진 찍어요.", tag:rec("추천 시간")},
+    {by:"walk", text:"우캉루 따라 북쪽으로 걸어서"},
+    {p:"anfu", time:"16:30~19:30", desc:"LOOKNOW, FLOW 등 편집숍. 가게는 대부분 21~22시까지 열어요(가게마다 달라요).", tag:rec("여유 있게")},
+    {by:"walk", text:"안푸루 동쪽 끝에서 걸어서 약 15분 (추정)"},
+    {p:"hjyq", time:"19:45", name:"저녁 · 헌지우이치엔 양꼬치", desc:"巴黎春天淮海店 3층. 원격 대기 되는지·대기 시간은 당일 확인해요.", tag:chk("대기 확인")},
+    {by:"taxi", text:"택시 약 15분 (추정)"},
+    {p:"hotel", time:"밤", name:"야식 · 원기운교 만두", desc:"호텔에서 배달로 나눠 먹어요. 배달 되는 지점은 그날 확인해요.", tag:chk("배달 지점 확인")},
   ], extras:[]};
+
+const SUN = (lunch) => {
+  const L = lunch==="syx"
+    ? {p:"syx", time:"13:00", name:"점심 · 성용싱 베이징덕", desc:"와이탄 5호 5층, 낮 강뷰. 창가 2인석·반 마리·오리 사전 주문은 전화로 물어봐요.", tag:chk("예약·창가 확인"), links:[["전화 +86 21 6330 2885","tel:+862163302885"],["미쉐린","https://guide.michelin.com/en/shanghai-municipality/shanghai/restaurant/sheng-yong-xing"]]}
+    : {p:"bfc", time:"13:00", name:"점심 · 상하이탄 BFC점 베이징덕", desc:"精品烤鸭. BFC 북구 N3동 5층. 예약 방법·창가석은 아직 확인 못 했어요.", tag:chk("예약 확인"), links:[["매장 안내","https://www.bfcsh.com/index.php?a=show&c=Store&id=21&language=zh&m=Mobile"]]};
+  return { title:"일 · 강변 하루", sub:"신천지에서 아침, 와이탄 점심, 난징동루 쇼핑, 노을, 예원, 강뷰 저녁 순서예요.",
+  items:[
+    {by:"taxi", text:"호텔에서 택시 약 10분 (추정)"},
+    {p:"polux", time:"10:00", name:"아침 · POLUX 프렌치토스트", desc:"미쉐린은 10:00, 다른 가이드는 11:00 오픈이라 전화로 확인해요(+86 21 6333 9897).", tag:chk("오픈 시간 확인"), links:[["전화","tel:+862163339897"]]},
+    {by:"walk", text:"걸어서 약 5분 (추정)"},
+    {p:"gov", time:"11:00~12:30", name:"신천지 산책 · 임시정부 청사", desc:"느긋하게 걸어요. 청사는 들러도 되고 안 들러도 돼요.", tag:rec("선택"), opt:true},
+    {by:"taxi", text:"택시 약 15분 (추정)"},
+    L,
+    {by: lunch==="syx"?"walk":"taxi", text: lunch==="syx"?"걸어서 약 20분 (추정)":"택시 약 10분 (추정)"},
+    {p:"dy", time:"14:30", name:"난징동루 · 제일식품상점", desc:"상하이 과자·기념품. 보행가 서쪽부터 동쪽으로 걸어요.", tag:rec("쇼핑")},
+    {by:"walk", text:"걸어서 약 10분 (추정)"},
+    {p:"miniso", time:"15:15", desc:"南京东路역 1번 출구 앞. 약 2,000㎡ 캐릭터 굿즈 매장이에요.", tag:rec("쇼핑")},
+    {by:"walk", text:"걸어서 약 5분 (추정)"},
+    {p:"chi", time:"15:45", desc:"南京东路139号 外滩中央广场. 개장 때는 예약·손목밴드제였어요. 지금도 그런지 확인해요.", tag:chk("예약제 확인")},
+    {by:"walk", text:"걸어서 약 5분 (추정)"},
+    {p:"bund", time:"16:30", desc:"해 지는 시각 16:51 전후. 노을부터 야경까지 찍어요.", tag:rec("추천 시간")},
+    {by:"walk", text:"강변 따라 남쪽으로 걸어서 약 25분 (추정)"},
+    {p:"yuyuan", time:"17:45~18:45", name:"예원 상가·지우취차오", desc:"해 진 뒤 불 켜진 모습. 상점은 21시 전후에 닫는다고 보고 먼저 와요. 정원 안은 오후에 닫아요.", tag:rec("추천 시간")},
+    {by:"walk", text:"걸어서 약 10분 (추정)"},
+    {p:"lbx", time:"19:00", name:"저녁 · 리바이셰 게살", desc:"게살국수·게살밥, 밤 강뷰. 저녁 피크라 줄이 있을 수 있어요. 창가석 경쟁 있음. 2층/3층 표기가 달라요.", tag:chk("대기·창가 확인"), links:[["전화 16606191351","tel:16606191351"]]},
+    {by:"taxi", text:"택시 약 15분 (추정)"},
+    {p:"hotel", time:"밤", name:"야식 · 홍쿠이지야 마라롱샤 배달", desc:"배가 남으면. 알리페이 어러머로 주문 가능한지·배달 등록돼 있는지 확인해요. 안 되면 걸어서 15분, 포장해 와요.", tag:chk("배달 확인"), opt:true, links:[["홍쿠이지야 고덕지도", amapPlace(P.hkj)]]},
+  ], extras:[]};
+};
 
 const MON = {
   title:"월 · 가벼운 아침과 귀국", sub:"짐 싸고 여유 있게 공항으로 가요.",
@@ -233,15 +231,16 @@ const MON = {
   ], extras:[]};
 
 const PLANS = [
-  { id:"syx", name:"성용싱", days:[SAT_SYX, SUN, MON] },
-  { id:"sht", name:"상하이탄", days:[SAT_SHT, SUN, MON] },
+  { id:"syx", name:"성용싱", days:[SAT, SUN("syx"), MON] },
+  { id:"sht", name:"상하이탄", days:[SAT, SUN("sht"), MON] },
 ];
 const DROPPED = [
-  ["런허관 게살밥","쉬후이에 혼자 떨어져 있어요. 게살은 예원 옆 리바이셰로."],
-  ["좌정우원 훠궈","끼니 자리가 없어요."],
-  ["FOTY 퀸아망","안푸루에서 북서쪽으로 더 가야 해서 쇼핑 시간으로 돌렸어요."],
-  ["예상하이 베이징덕","오리는 성용싱 아니면 상하이탄으로."],
-  ["대한민국 임시정부 청사","신천지 근처지만 이번엔 시간이 안 나요."],
+  ["FOTY 퀸아망","창닝구까지 따로 가야 해서 이번엔 포기했어요."],
+  ["런허관","게살은 예원 옆 리바이셰에서 먹어요."],
+  ["창펀","야식은 만두로."],
+  ["와이탄위안 크리스마스 마켓","이번엔 안 들러요."],
+  ["예원 정원 안","밤에는 닫고 월요일은 휴원이에요. 상가와 다리만 봐요."],
+  ["예상하이","오리는 성용싱 아니면 상하이탄."],
 ];
 
 /* ---------- 상태 ---------- */
@@ -268,8 +267,8 @@ function pinIcon(label, cls){
 function render(){
   const plan = PLANS[st.plan], day = plan.days[st.day];
   // 플랜 칩
-  $('plans').innerHTML = `<span class="t13 sub b6 plabel">토요일 저녁</span>` + PLANS.map((p,i)=>`<button class="chip tap" aria-pressed="${i===st.plan}" data-plan="${i}">${p.name}</button>`).join('');
-  $('plans').hidden = st.day!==0;
+  $('plans').innerHTML = `<span class="t13 sub b6 plabel">일요일 점심</span>` + PLANS.map((p,i)=>`<button class="chip tap" aria-pressed="${i===st.plan}" data-plan="${i}">${p.name}</button>`).join('');
+  $('plans').hidden = st.day!==1;
   // 날짜 탭
   const D=[["토","12/5"],["일","12/6"],["월","12/7"]];
   $('days').innerHTML = D.map((d,i)=>`<button class="day tap" role="tab" aria-selected="${i===st.day}" data-day="${i}"><div class="t15">${d[0]}</div><div class="t13">${d[1]}</div></button>`).join('');
